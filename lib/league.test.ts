@@ -215,6 +215,29 @@ test("careers add up and removed players stay in history", () => {
   assert.deepEqual(L.leagueTable(l).map((r) => r.player.id), ["a"]);
 });
 
+test("all-time stats add up, keep removed players, and share records within a match", () => {
+  const l = L.emptyLeague();
+  l.players = ["a", "b"].map((id) => ({ id, name: id, animal: "fox", color: "blue", createdAt: 0 }));
+  const first = match(["a", "b"], 5, 1);
+  first.startedAt = 1;
+  for (let h = 0; h < 5; h++) for (const id of ["a", "b"]) sweep(first, id, 0, h);
+  L.finishMatch(first);
+  const second = match(["a", "b"], 5, 1);
+  second.startedAt = 2;
+  for (let h = 0; h < 5; h++) sweep(second, "a", 0, h);
+  L.finishMatch(second);
+  l.matches.push(second, first);
+  L.removePlayer(l, "b");
+
+  const s = L.leagueStats(l);
+  assert.deepEqual([s.matches, s.holes, s.makes, s.putts], [2, 10, 30, 40]);
+  assert.equal(s.careers.length, 2);
+  assert.deepEqual(s.records.points, { value: 15, playerIds: ["a", "b"], matchId: first.id, at: 1 });
+  assert.equal(s.records.rate?.value, 1);
+  assert.equal(s.records.margin?.matchId, second.id);
+  assert.deepEqual(L.leagueStats(L.emptyLeague()).records, {});
+});
+
 test("storage survives a round trip and rejects junk", () => {
   const l = L.emptyLeague();
   l.matches.push(match());

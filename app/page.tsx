@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn, ChevronRight, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Basket } from "@/components/basket";
@@ -67,6 +67,7 @@ export default function Home() {
                 ))}
               </ol>
             ) : <p className="empty">No players right now. Add one to get a match going.</p>}
+            <Link href="/stats" className="button wide"><ChartNoAxesColumn /> All-time stats</Link>
           </section>
 
           {past.length > 0 && (
