@@ -51,7 +51,15 @@ export function PlayerForm({ league, player, onDone, submitLabel }: {
             value={name}
             onChange={(e) => { setName(e.target.value); setError(""); }}
             maxLength={18}
+            onKeyDown={(e) => {
+              // On a phone, Done just puts the keyboard away so there's still a chance to pick a disc.
+              if (e.key !== "Enter" || e.nativeEvent.isComposing || !matchMedia("(pointer: coarse)").matches) return;
+              e.preventDefault();
+              e.currentTarget.blur();
+            }}
             autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
             autoCapitalize="words"
             enterKeyHint="done"
             aria-invalid={!!error}
@@ -80,7 +88,9 @@ export function PlayerForm({ league, player, onDone, submitLabel }: {
           ))}
         </div>
       </fieldset>
-      <button className="button primary wide">{submitLabel ?? (player ? "Save player" : "Add player")}</button>
+      <div className="sticky-foot">
+        <button className="button primary wide">{submitLabel ?? (player ? "Save player" : "Add player")}</button>
+      </div>
     </form>
   );
 }

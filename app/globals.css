@@ -9,6 +9,9 @@
   --band-deep: #e2ac00;
   --steel: #8b98ad;
   --danger: #b3261e;
+  --keyboard: 0px;
+  --visible: 100dvh;
+  --safe-bottom: env(safe-area-inset-bottom);
   --display: "Anybody Variable", "Figtree Variable", system-ui, sans-serif;
   --body: "Figtree Variable", system-ui, sans-serif;
   --spring: linear(0, 0.36 9%, 0.84 20%, 1.06 29%, 1.12 36%, 1.09 45%, 1.01 62%, 0.99 75%, 1);
@@ -97,6 +100,11 @@ h3 { font-size: 1rem; font-stretch: 115%; }
   background: linear-gradient(transparent, var(--page) 18px);
 }
 
+/* Main action of a form or sheet: stays in view while the rest scrolls, and above the keyboard. */
+.sticky-foot { position: sticky; bottom: var(--keyboard); z-index: 2; background: var(--card); padding: 10px 0; margin-bottom: -10px; }
+.sheet .sticky-foot { bottom: 0; margin-bottom: 0; padding: 12px 0 calc(16px + var(--safe-bottom)); }
+html[data-keyboard] { --safe-bottom: 0px; }
+
 /* ---------- Discs ---------- */
 .disc { display: inline-grid; place-items: center; border-radius: 50%; color: #fff; flex: none; position: relative; }
 .disc::after { content: ""; position: absolute; inset: 5%; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff66; }
@@ -175,8 +183,8 @@ h3 { font-size: 1rem; font-stretch: 115%; }
 /* ---------- Sheet and toast ---------- */
 .sheet {
   border: 0; padding: 0; color: inherit; background: var(--card);
-  width: 100%; max-width: 520px; max-height: 90dvh; margin: auto auto 0;
-  border-radius: 24px 24px 0 0; overflow-y: auto; overscroll-behavior: contain;
+  width: 100%; max-width: 520px; max-height: calc(var(--visible) * 0.92); margin: auto auto var(--keyboard);
+  border-radius: 24px 24px 0 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 72px 0 96px;
   transform: translateY(100%);
   transition: transform 0.3s var(--glide), display 0.3s allow-discrete, overlay 0.3s allow-discrete;
 }
@@ -188,7 +196,7 @@ h3 { font-size: 1rem; font-stretch: 115%; }
   .sheet[open]::backdrop { background: #17233f00; }
 }
 html:has(.sheet[open]) { overflow: hidden; }
-.sheet-body { padding: 0 18px calc(24px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.sheet-body { padding: 0 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--card); display: flex; justify-content: space-between; align-items: center; margin: 0 -8px -8px 0; padding: 14px 0 8px; }
 .sheet-head h2 { font-size: 1.375rem; }
 .sheet section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -203,8 +211,10 @@ html:has(.sheet[open]) { overflow: hidden; }
 .round-row { display: flex; align-items: center; gap: 4px; }
 
 .toast-slot { position: fixed; z-index: 20; inset: auto 0 calc(96px + env(safe-area-inset-bottom)); display: grid; justify-items: center; padding: 0 16px; pointer-events: none; }
-.sheet .toast-slot { position: sticky; inset: auto 0 12px; padding: 0; }
+/* Zero height, so it floats over the sheet just above the main action without moving anything. */
+.sheet .toast-slot { position: sticky; inset: auto 0 calc(88px + var(--safe-bottom)); height: 0; padding: 0; margin-top: -20px; display: flex; justify-content: center; align-items: flex-end; }
 .sheet .toast-slot:empty { display: none; }
+.sheet .toast { flex: none; max-width: 100%; }
 body:has(.sheet[open]) > .toast-slot { display: none; }
 .toast { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 4px 6px 4px 16px; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 600; font-size: 0.9375rem; pointer-events: auto; animation: arrive 0.35s var(--glide); }
 .toast span { padding: 8px 10px 8px 0; }

@@ -118,7 +118,9 @@ function Play({ league, match, leaving }: { league: League; match: Match; leavin
         <ScoreChart league={league} match={match} lines={lines} />
         <StatTable league={league} match={match} lines={lines} />
         <p className="note">A sweep is a hole where every putt went in.</p>
-        <button type="button" className="button wide" onClick={finish}><Flag /> Finish match now</button>
+        <div className="sticky-foot">
+          <button type="button" className="button primary wide" onClick={finish}><Flag /> Finish match now</button>
+        </div>
       </Sheet>
       <AdjustSheet league={league} match={match} open={sheet === "adjust"} onClose={() => setSheet(null)} onDelete={remove} />
     </main>

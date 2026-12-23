@@ -93,7 +93,7 @@ export default function Home() {
           This deletes {plural(league.players.length, "player")} and {plural(league.matches.length, "match", "matches")} from
           this device. There&rsquo;s no backup, so it can&rsquo;t be undone.
         </p>
-        <div className="actions">
+        <div className="actions sticky-foot">
           <button type="button" className="button" onClick={() => setSheet(null)}>Keep everything</button>
           <button type="button" className="button primary danger" onClick={() => { resetEverything(); setSheet(null); }}>Delete all data</button>
         </div>
