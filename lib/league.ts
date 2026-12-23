@@ -386,6 +386,53 @@ export function leagueTable(l: League): { player: Player; career: Career }[] {
     );
 }
 
+export type LeagueRecord = { value: number; playerIds: string[]; matchId: string; at: number };
+export type LeagueStats = {
+  matches: number;
+  holes: number;
+  makes: number;
+  putts: number;
+  /** Everyone who has finished a match, including people since removed from the league. */
+  careers: Career[];
+  records: { points?: LeagueRecord; rate?: LeagueRecord; streak?: LeagueRecord; margin?: LeagueRecord };
+};
+
+/** Fewest putts in a match before its percentage can be a record, so 2 for 2 doesn't stand forever. */
+export const RECORD_MIN_PUTTS = 10;
+
+export function leagueStats(l: League): LeagueStats {
+  const matches = finishedMatches(l).reverse();
+  const stats: LeagueStats = {
+    matches: 0, holes: 0, makes: 0, putts: 0, records: {},
+    careers: l.players.map((p) => career(l, p.id)).filter((c) => c.matches > 0),
+  };
+  for (const m of matches) {
+    const lines = standings(m).filter((x) => x.holesPlayed > 0);
+    if (!lines.length) continue;
+    stats.matches++;
+    stats.holes += lastPlayed(m) + 1;
+    // Oldest first, and only a better mark takes a record. Players level in the same match share it.
+    const consider = (key: keyof LeagueStats["records"], value: number, playerId: string) => {
+      const held = stats.records[key];
+      if (value <= 0 || (held && value < held.value)) return;
+      if (held?.value === value) {
+        if (held.matchId === m.id) held.playerIds.push(playerId);
+        return;
+      }
+      stats.records[key] = { value, playerIds: [playerId], matchId: m.id, at: m.startedAt };
+    };
+    for (const line of lines) {
+      stats.makes += line.makes;
+      stats.putts += line.putts;
+      consider("points", line.points, line.playerId);
+      if (line.putts >= RECORD_MIN_PUTTS) consider("rate", line.makes / line.putts, line.playerId);
+      if (line.bestStreak > 1) consider("streak", line.bestStreak, line.playerId);
+    }
+    if (lines.length > 1) consider("margin", lines[0].points - lines[1].points, lines[0].playerId);
+  }
+  return stats;
+}
+
 /** Accept whatever is in storage, dropping anything too broken to use. */
 export function parseLeague(raw: string | null): League {
   if (!raw) return emptyLeague();

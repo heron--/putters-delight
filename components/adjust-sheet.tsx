@@ -109,6 +109,9 @@ export function AdjustSheet({ league, match, open, onClose, onDelete }: {
       </section>
 
       <button type="button" className="button quiet danger" onClick={onDelete}><Trash2 /> Delete this match</button>
+      <div className="sticky-foot">
+        <button type="button" className="button primary wide" onClick={onClose}>Done</button>
+      </div>
 
       <PlayerSheet league={league} open={adding} onClose={() => setAdding(false)} onDone={(id) => edit((m) => addToMatch(m, id))} />
     </Sheet>

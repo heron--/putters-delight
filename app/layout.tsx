@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/anybody/wdth.css";
 import "@fontsource-variable/figtree/index.css";
+import { KeyboardInset } from "@/components/keyboard-inset";
 import { Toast } from "@/components/ui";
 import "./globals.css";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Putter's Delight" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffcb1f", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#ffcb1f", viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Toast />
+        <KeyboardInset />
       </body>
     </html>
   );

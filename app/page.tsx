@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn, ChevronRight, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Basket } from "@/components/basket";
@@ -67,6 +67,7 @@ export default function Home() {
                 ))}
               </ol>
             ) : <p className="empty">No players right now. Add one to get a match going.</p>}
+            <Link href="/stats" className="button wide"><ChartNoAxesColumn /> All-time stats</Link>
           </section>
 
           {past.length > 0 && (
@@ -93,7 +94,7 @@ export default function Home() {
           This deletes {plural(league.players.length, "player")} and {plural(league.matches.length, "match", "matches")} from
           this device. There&rsquo;s no backup, so it can&rsquo;t be undone.
         </p>
-        <div className="actions">
+        <div className="actions sticky-foot">
           <button type="button" className="button" onClick={() => setSheet(null)}>Keep everything</button>
           <button type="button" className="button primary danger" onClick={() => { resetEverything(); setSheet(null); }}>Delete all data</button>
         </div>
