@@ -210,9 +210,9 @@ function WrapUp({ league, match, lines, edit }: { league: League; match: Match; 
       {unplayed > 0 && <p>{plural(unplayed, "hole")} not played yet. Finish now and {unplayed === 1 ? "it" : "they"} won&rsquo;t count against anyone.</p>}
       <div className="actions">
         <button type="button" className="button" disabled={match.rounds[lastRound].holes.length >= LIMITS.holes}
-          onClick={() => edit((m) => { const end = spots(m).length; addHole(m, lastRound); goTo(m, end); })}><Plus /> {tied ? "Playoff hole" : "Another hole"}</button>
+          onClick={() => edit((m) => addHole(m, lastRound))}><Plus /> {tied ? "Playoff hole" : "Another hole"}</button>
         <button type="button" className="button" disabled={match.rounds.length >= LIMITS.rounds}
-          onClick={() => edit((m) => { const end = spots(m).length; addRound(m); goTo(m, end); })}><Plus /> Another round</button>
+          onClick={() => edit(addRound)}><Plus /> Another round</button>
       </div>
     </div>
   );

@@ -213,6 +213,7 @@ export function addHole(m: Match, roundIndex: number) {
   const index = spots(m).findIndex((s) => s.hole.id === hole.id);
   // Play has already moved past here, so don't count it as misses unless someone scores it.
   if (index < played) for (const e of m.entries) m.marks[e.playerId][hole.id] = null;
+  else if (atEnd) m.cursor = index;
 }
 
 export function removeHole(m: Match, holeId: string) {
@@ -226,6 +227,8 @@ export function removeHole(m: Match, holeId: string) {
 
 export function addRound(m: Match) {
   const prev = m.rounds.at(-1)!;
+  const end = spots(m).length;
+  const atEnd = m.cursor >= end;
   keepPlace(m, () => {
     m.rounds.push({
       id: newId(),
@@ -234,6 +237,7 @@ export function addRound(m: Match) {
       holes: makeHoles(prev.holes.length, prev.holes.at(-1)!.attempts),
     });
   });
+  if (atEnd) m.cursor = end;
 }
 
 export function removeRound(m: Match, roundId: string) {

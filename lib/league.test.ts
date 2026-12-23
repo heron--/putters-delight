@@ -177,6 +177,19 @@ test("a playoff hole nobody makes counts, and isn't marked as sat out", () => {
   assert.equal(line(m, "b").putts, 4);
 });
 
+test("adding holes or a round at the wrap-up moves back to them, uncounted until played", () => {
+  for (const add of [L.addRound, (m: L.Match) => L.addHole(m, 0)]) {
+    const m = match(["a", "b"], 2, 1);
+    sweep(m, "a", 0, 0);
+    L.goTo(m, 1);
+    L.goTo(m, 2);
+    add(m);
+    assert.equal(m.cursor, 2);
+    L.finishMatch(m);
+    assert.equal(line(m, "a").putts, 4);
+  }
+});
+
 test("joining right after a hole nobody made doesn't charge the newcomer for it", () => {
   const m = match();
   sweep(m, "a", 0, 0);
