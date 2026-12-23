@@ -144,9 +144,48 @@ test("jumping to the wrap-up leaves unplayed holes blank", () => {
 test("a final hole nobody made still counts as misses", () => {
   const m = match(["a", "b"], 2, 1);
   sweep(m, "a", 0, 0);
+  L.goTo(m, 1);
   L.goTo(m, 2);
   L.finishMatch(m);
   assert.equal(line(m, "a").putts, 4);
+});
+
+test("holes stepped through with nothing made count as misses at the finish", () => {
+  const m = match(["a", "b"], 5, 1);
+  sweep(m, "a", 0, 0);
+  for (const i of [1, 2, 3]) L.goTo(m, i);
+  L.finishMatch(m);
+  assert.equal(line(m, "a").putts, 6, "holes 1 to 3 were played, 4 and 5 weren't");
+});
+
+test("peeking ahead and coming back charges nobody", () => {
+  const m = match(["a", "b"], 5, 1);
+  sweep(m, "a", 0, 0);
+  for (const i of [1, 2, 3, 2, 1]) L.goTo(m, i);
+  L.finishMatch(m);
+  assert.equal(line(m, "a").putts, 2);
+});
+
+test("a playoff hole nobody makes counts, and isn't marked as sat out", () => {
+  const m = match(["a", "b"], 1, 1);
+  sweep(m, "a", 0, 0);
+  L.goTo(m, 1);
+  L.addHole(m, 0);
+  L.goTo(m, 1);
+  L.goTo(m, 2);
+  L.finishMatch(m);
+  assert.equal(line(m, "b").putts, 4);
+});
+
+test("joining right after a hole nobody made doesn't charge the newcomer for it", () => {
+  const m = match();
+  sweep(m, "a", 0, 0);
+  L.goTo(m, 1);
+  L.goTo(m, 2);
+  L.addToMatch(m, "c");
+  sweep(m, "c", 0, 2);
+  assert.equal(line(m, "c").putts, 2);
+  assert.equal(line(m, "b").putts, 4);
 });
 
 test("careers add up and removed players stay in history", () => {

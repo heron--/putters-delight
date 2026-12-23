@@ -9,7 +9,7 @@ import { leadText, Race, ScoreChart, StatTable } from "@/components/charts";
 import { Pager } from "@/components/pager";
 import { Disc, Sheet } from "@/components/ui";
 import {
-  activeMatch, addHole, addRound, countMakes, findPlayer, finishMatch, goTo, holePoints, lastPlayed, LIMITS, spots, standings,
+  activeMatch, addHole, addRound, countMakes, findPlayer, finishMatch, goTo, holePoints, lastPlayed, LIMITS, playedThrough, spots, standings,
   togglePutt, type League, type Line, type Match, type Spot,
 } from "@/lib/league";
 import { plural } from "@/lib/looks";
@@ -199,12 +199,15 @@ function WrapUp({ league, match, lines, edit }: { league: League; match: Match; 
   const leaders = lines.filter((l) => l.rank === 1);
   const tied = leaders.length > 1 && leaders[0].points > 0;
   const lastRound = match.rounds.length - 1;
-  const unplayed = spots(match).length - 1 - lastPlayed(match);
+  const total = spots(match).length;
+  const unplayed = total - playedThrough(match);
+  const blank = total - unplayed - 1 - lastPlayed(match);
   return (
     <div className="wrap-up">
       <h2>{tied ? "It's a tie at the top" : lines.length > 1 && leaders[0].points > 0 ? `${findPlayer(league, leaders[0].playerId).name} is on top` : "Ready when you are"}</h2>
       <p>{tied ? "Settle it with a playoff hole, or shake hands and call it even." : "Not done putting? Keep it going."}</p>
-      {unplayed > 1 && <p>{plural(unplayed, "hole")} not played yet. Finish now and they won&rsquo;t count against anyone.</p>}
+      {blank > 0 && <p>Nobody has a putt marked on the last {blank === 1 ? "hole" : `${blank} holes`}. Finish now and everyone gets misses there.</p>}
+      {unplayed > 0 && <p>{plural(unplayed, "hole")} not played yet. Finish now and {unplayed === 1 ? "it" : "they"} won&rsquo;t count against anyone.</p>}
       <div className="actions">
         <button type="button" className="button" disabled={match.rounds[lastRound].holes.length >= LIMITS.holes}
           onClick={() => edit((m) => { const end = spots(m).length; addHole(m, lastRound); goTo(m, end); })}><Plus /> {tied ? "Playoff hole" : "Another hole"}</button>

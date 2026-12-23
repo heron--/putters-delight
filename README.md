@@ -15,7 +15,7 @@ npm run build
 
 Each round has a value per putt and a value for making every putt on a hole. By default that's 1/3 in round one, 2/5 in round two, 3/7 in round three, and so on. Rounds, holes, putts per hole, points and players can all be changed mid-match.
 
-- Holes count as misses for anyone unmarked once somebody scores on a later hole.
+- Holes count as misses for anyone unmarked once somebody scores on a later hole, or once you step past them and finish. Jumping ahead leaves skipped holes uncounted.
 - Late arrivals aren't charged for holes they missed. People who leave early keep their points.
 - Most points wins. Solo sessions count toward putting stats but not wins and losses.
 

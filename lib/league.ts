@@ -24,6 +24,8 @@ export type Match = {
   marks: Record<string, Record<string, Marks>>;
   /** Position in the flat list of holes. One past the end is the wrap-up page. */
   cursor: number;
+  /** True while every hole before the cursor was played or stepped through, not jumped over. */
+  walked?: boolean;
 };
 
 export type Setup = { holes: number; attempts: number; rounds: RoundPoints[] };
@@ -180,8 +182,14 @@ export function togglePutt(m: Match, playerId: string, holeId: string, putt: num
 }
 
 export const goTo = (m: Match, index: number) => {
-  m.cursor = Math.max(0, Math.min(index, spots(m).length));
+  const next = Math.max(0, Math.min(index, spots(m).length));
+  const caughtUp = m.walked || m.cursor <= lastPlayed(m) + 1;
+  m.walked = caughtUp && next <= m.cursor + 1;
+  m.cursor = next;
 };
+
+/** How many holes from the start count as played, including ones where everybody missed. */
+export const playedThrough = (m: Match) => Math.max(lastPlayed(m) + 1, m.walked ? m.cursor : 0);
 
 /** Run a structural edit while staying on the same hole, or the nearest one if it was removed. */
 function keepPlace(m: Match, edit: () => void) {
@@ -199,11 +207,12 @@ export function addHole(m: Match, roundIndex: number) {
   const round = m.rounds[roundIndex];
   const attempts = round.holes.at(-1)?.attempts ?? 2;
   const hole = makeHoles(1, attempts)[0];
-  const last = lastPlayed(m);
+  const atEnd = m.cursor >= spots(m).length;
+  const played = atEnd ? lastPlayed(m) + 1 : playedThrough(m);
   keepPlace(m, () => round.holes.push(hole));
   const index = spots(m).findIndex((s) => s.hole.id === hole.id);
   // Play has already moved past here, so don't count it as misses unless someone scores it.
-  if (index <= last) for (const e of m.entries) m.marks[e.playerId][hole.id] = null;
+  if (index < played) for (const e of m.entries) m.marks[e.playerId][hole.id] = null;
 }
 
 export function removeHole(m: Match, holeId: string) {
@@ -250,7 +259,8 @@ export function addToMatch(m: Match, playerId: string) {
     m.entries.push({ playerId });
     m.marks[playerId] = {};
   }
-  sitOut(m, [playerId], Math.min(m.cursor, lastPlayed(m) + 1));
+  // They start on the hole everyone is looking at.
+  sitOut(m, [playerId], m.cursor);
 }
 
 /** Leaves the match but keeps everything they scored. */
@@ -272,11 +282,7 @@ export function moveUp(m: Match, playerId: string) {
 }
 
 export function finishMatch(m: Match) {
-  // Unplayed holes stay blank. The exception is wrapping up right after the final hole
-  // with nothing marked on it, which means everybody missed.
-  const total = spots(m).length;
-  const last = lastPlayed(m);
-  settle(m, m.cursor >= total && last === total - 2 ? total : last + 1);
+  settle(m, playedThrough(m));
   m.endedAt = Date.now();
 }
 
